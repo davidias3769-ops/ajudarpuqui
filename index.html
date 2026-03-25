@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<title>Painel Puqui PRO v3</title>
+<title>Painel Puqui PRO v2</title>
+
 <style>
 :root{
   --bg:#0e0e11;
@@ -13,152 +14,433 @@
   --muted:#a1a1aa;
   --accent:#ff4da6;
 }
-body{margin:0;font-family:system-ui;background:var(--bg);color:var(--text)}
-header{padding:15px;border-bottom:1px solid var(--border)}
-.card{background:var(--panel);padding:15px;border-radius:12px;border:1px solid var(--border);margin:10px}
-button,input{background:var(--panel-2);border:1px solid var(--border);color:white;padding:10px;border-radius:10px}
-button{cursor:pointer}
-.overlay{
- position:fixed;top:0;left:0;width:100%;height:100%;
- background:rgba(0,0,0,0.8);
- display:none;align-items:center;justify-content:center;
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:system-ui;
+  background:var(--bg);
+  color:var(--text)
 }
-.modal{
- background:var(--panel);
- padding:20px;border-radius:12px;
- width:400px;
+
+.container{
+  display:grid;
+  grid-template-columns:300px 1fr;
+  height:100vh
+}
+
+.sidebar{
+  border-right:1px solid var(--border);
+  padding:14px;
+  overflow:auto
+}
+
+.main{
+  padding:18px;
+  overflow:auto
+}
+
+.card{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:14px;
+  margin-bottom:14px;
+  transition:.15s
+}
+
+.card:hover{
+  transform:translateY(-2px);
+  box-shadow:0 10px 25px rgba(0,0,0,.3)
+}
+
+h2{
+  margin:0 0 10px;
+  font-size:16px
+}
+
+.row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap
+}
+
+input,select,button{
+  background:var(--panel-2);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:10px;
+  border-radius:10px
+}
+
+button{
+  cursor:pointer;
+  transition:.15s
+}
+
+button:hover{
+  filter:brightness(1.1)
+}
+
+button.primary{
+  background:var(--accent);
+  border:none;
+  color:#111;
+  font-weight:600
+}
+
+button.delete{
+  background:#2a2a2f;
+  border:none;
+  color:#ff6b6b;
+  padding:4px 8px;
+  border-radius:8px;
+  font-weight:bold
+}
+
+button.delete:hover{
+  background:#ff6b6b;
+  color:#111
+}
+
+ul{
+  list-style:none;
+  margin:0;
+  padding:0
+}
+
+li{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:10px;
+  border-bottom:1px dashed var(--border)
+}
+
+.left{
+  display:flex;
+  align-items:center;
+  gap:8px
+}
+
+.tag{
+  font-size:11px;
+  font-weight:600
+}
+
+.viral{color:#ff4da6}
+.seguro{color:#4caf50}
+.arriscado{color:#ff9800}
+.teste{color:#00bcd4}
+.secundarios{color:#8bc34a}
+.ruim{color:#f44336}
+
+/* checklist */
+.check{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  cursor:pointer
+}
+
+.check input{
+  appearance:none;
+  width:18px;
+  height:18px;
+  border:2px solid var(--border);
+  border-radius:5px
+}
+
+.check input:checked{
+  background:var(--accent);
+  border-color:var(--accent)
+}
+
+.check.done span{
+  text-decoration:line-through;
+  opacity:.6
+}
+
+.kpi{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap
+}
+
+.kpi span{
+  background:var(--panel-2);
+  border:1px solid var(--border);
+  border-radius:999px;
+  padding:6px 10px;
+  font-size:13px
 }
 </style>
 </head>
+
 <body>
-<header>Painel Puqui</header>
+
+<header style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;">
+  <b>Painel Puqui</b>
+</header>
+
+<div class="container">
+
+<aside class="sidebar">
 
 <div class="card">
-<h2>📅 Vídeos</h2>
-<input id="nome"><input type="date" id="data">
-<button onclick="addVideo()">Add</button>
+<h2>➕ Novo vídeo</h2>
+<input id="v_nome" placeholder="Nome">
+<input id="v_titulo" placeholder="Título final (opcional)">
+<input type="date" id="v_data">
+<button class="primary" onclick="addVideo()">Criar</button>
+</div>
+
+<div class="card">
+<h2>🎯 Ideias</h2>
+<input id="i_texto">
+<select id="i_tipo">
+<option value="viral">Viral</option>
+<option value="seguro">Seguro</option>
+<option value="arriscado">Arriscado</option>
+</select>
+<button onclick="addIdeia()">Add</button>
+<ul id="ideias"></ul>
+</div>
+
+<div class="card">
+<h2>🎮 Minigames</h2>
+<input id="g_texto">
+<select id="g_tipo">
+<option value="teste">Teste</option>
+<option value="viral">Viral</option>
+<option value="secundarios">Secundários</option>
+<option value="ruim">Ruim</option>
+</select>
+<button onclick="addGame()">Add</button>
+<ul id="games"></ul>
+</div>
+
+</aside>
+
+<main class="main">
+
+<div class="card">
+<h2>📅 Cronograma</h2>
+<button class="primary" onclick="finalizarSemana()">Finalizar semana</button>
 <ul id="videos"></ul>
-<button onclick="finalizarSemana()">Finalizar Semana</button>
 </div>
 
 <div class="card">
-<h2>📊 Média</h2>
-<div id="media"></div>
+<h2>📊 Performance</h2>
+<div class="kpi" id="kpi"></div>
+<ul id="stats"></ul>
 </div>
 
 <div class="card">
-<h2>📁 Histórico</h2>
-<button onclick="limparHistorico()">Limpar</button>
-<div id="historico"></div>
+<h2>🗂️ Histórico</h2>
+<ul id="historico"></ul>
 </div>
 
-<div class="overlay" id="overlay">
- <div class="modal">
-  <h3 id="modalTitulo"></h3>
-  <button onclick="fecharModal()">X</button>
- </div>
+<div class="card">
+<h2>✅ Checklist</h2>
+<input id="t_texto">
+<button onclick="addTask()">Add</button>
+<ul id="tasks"></ul>
+</div>
+
+</main>
 </div>
 
 <script>
-let videos=JSON.parse(localStorage.getItem('videos'))||[];
-let historico=JSON.parse(localStorage.getItem('historico'))||[];
+
+// ===== FORMAT =====
+function formatViews(n){
+  n = Number(n)||0;
+  if(n>=1000000) return (n/1000000).toFixed(1)+'M';
+  if(n>=1000) return (n/1000).toFixed(1)+'k';
+  return n;
+}
+
+// ===== STATE =====
+let videos = JSON.parse(localStorage.getItem('videos'))||[];
+let ideias = JSON.parse(localStorage.getItem('ideias'))||[];
+let games = JSON.parse(localStorage.getItem('games'))||[];
+let tasks = JSON.parse(localStorage.getItem('tasks'))||[];
 
 function save(){
- localStorage.setItem('videos',JSON.stringify(videos));
- localStorage.setItem('historico',JSON.stringify(historico));
+  localStorage.setItem('videos',JSON.stringify(videos));
+  localStorage.setItem('ideias',JSON.stringify(ideias));
+  localStorage.setItem('games',JSON.stringify(games));
+  localStorage.setItem('tasks',JSON.stringify(tasks));
 }
 
-function formatar(num){
- if(num>=1000) return Math.floor(num/1000)+'k';
- return num;
-}
-
+// ===== VIDEOS =====
 function addVideo(){
- let nome=nome.value;
- let data=data.value;
- if(!nome||!data)return;
- videos.push({nome,data,views:0,postado:false});
- save();render();
+  if(!v_nome.value||!v_data.value) return;
+
+  videos.push({
+    id:Date.now(),
+    nome:v_nome.value,
+    titulo:v_titulo.value,
+    data:v_data.value,
+    views:0,
+    postado:false
+  });
+
+  v_nome.value='';
+  v_titulo.value='';
+  save(); render();
+}
+
+function removeVideo(i){
+  videos.splice(i,1);
+  save(); render();
 }
 
 function finalizarSemana(){
- let hoje=new Date();
- let mes=hoje.toLocaleString('pt-BR',{month:'long'});
- let semana=Math.ceil(hoje.getDate()/7);
-
- videos.forEach(v=>{
-  if(!v.postado){
-   v.postado=true;
-   historico.push({...v,mes,semana});
-  }
- });
-
- document.getElementById('modalTitulo').innerText=
-  `Semana ${semana} de ${mes} finalizada`;
- document.getElementById('overlay').style.display='flex';
-
- save();render();
-}
-
-function fecharModal(){
- document.getElementById('overlay').style.display='none';
-}
-
-function limparHistorico(){
- historico=[];
- save();render();
-}
-
-function render(){
- let vEl=document.getElementById('videos'); vEl.innerHTML='';
- let total=0, count=0;
-
- videos.forEach(v=>{
-  let li=document.createElement('li');
-  li.innerHTML=`${v.nome} - <input onchange="setViews(this,${videos.indexOf(v)})">`;
-  vEl.appendChild(li);
-
-  if(v.postado){ total+=v.views; count++; }
- });
-
- document.getElementById('media').innerText=
-  count?formatar(Math.floor(total/count)):'0';
-
- renderHistorico();
-}
-
-function setViews(el,i){
- let val=parseInt(el.value)||0;
- videos[i].views=val;
- save();render();
-}
-
-function renderHistorico(){
- let el=document.getElementById('historico');
- el.innerHTML='';
-
- let grouped={};
- historico.forEach(h=>{
-  let key=h.mes;
-  if(!grouped[key]) grouped[key]=[];
-  grouped[key].push(h);
- });
-
- for(let mes in grouped){
-  let m=document.createElement('div');
-  m.innerHTML=`<h3>${mes}</h3>`;
-
-  grouped[mes].forEach(h=>{
-   let div=document.createElement('div');
-   div.innerText=`Semana ${h.semana} - ${h.nome} (${formatar(h.views)} views)`;
-   m.appendChild(div);
+  videos.forEach(v=>{
+    v.postado=true;
   });
+  save(); render();
+}
 
-  el.appendChild(m);
- }
+function renderVideos(){
+  videosEl.innerHTML='';
+  videos.forEach((v,i)=>{
+    videosEl.innerHTML+=`
+    <li>
+      <div class="left">
+        <b>${v.nome}</b> (${v.data})
+      </div>
+      <div class="row">
+        <input value="${v.views}" onchange="videos[${i}].views=this.value;save();renderStats()">
+        <button class="delete" onclick="removeVideo(${i})">x</button>
+      </div>
+    </li>`;
+  });
+}
+
+// ===== IDEIAS =====
+function addIdeia(){
+  if(!i_texto.value)return;
+  ideias.push({texto:i_texto.value,tipo:i_tipo.value});
+  i_texto.value='';
+  save(); renderIdeias();
+}
+
+function removeIdeia(i){
+  ideias.splice(i,1);
+  save(); renderIdeias();
+}
+
+function renderIdeias(){
+  ideiasEl.innerHTML='';
+  ideias.forEach((i,idx)=>{
+    ideiasEl.innerHTML+=`
+    <li>
+      <div class="left">${i.texto} <span class="tag ${i.tipo}">${i.tipo}</span></div>
+      <button class="delete" onclick="removeIdeia(${idx})">x</button>
+    </li>`;
+  });
+}
+
+// ===== GAMES =====
+function addGame(){
+  if(!g_texto.value)return;
+  games.push({t:g_texto.value,tipo:g_tipo.value});
+  g_texto.value='';
+  save(); renderGames();
+}
+
+function removeGame(i){
+  games.splice(i,1);
+  save(); renderGames();
+}
+
+function renderGames(){
+  gamesEl.innerHTML='';
+  games.forEach((g,idx)=>{
+    gamesEl.innerHTML+=`
+    <li>
+      <div class="left">${g.t} <span class="tag ${g.tipo}">${g.tipo}</span></div>
+      <button class="delete" onclick="removeGame(${idx})">x</button>
+    </li>`;
+  });
+}
+
+// ===== CHECKLIST =====
+function addTask(){
+  if(!t_texto.value)return;
+  tasks.push({nome:t_texto.value,done:false});
+  t_texto.value='';
+  save(); renderTasks();
+}
+
+function removeTask(i){
+  tasks.splice(i,1);
+  save(); renderTasks();
+}
+
+function toggleTask(i){
+  tasks[i].done=!tasks[i].done;
+  save(); renderTasks();
+}
+
+function renderTasks(){
+  tasksEl.innerHTML='';
+  tasks.forEach((t,i)=>{
+    tasksEl.innerHTML+=`
+    <li class="check ${t.done?'done':''}">
+      <div onclick="toggleTask(${i})">
+        <input type="checkbox" ${t.done?'checked':''}>
+        <span>${t.nome}</span>
+      </div>
+      <button class="delete" onclick="removeTask(${i})">x</button>
+    </li>`;
+  });
+}
+
+// ===== STATS =====
+function renderStats(){
+  let total=0;
+  videos.forEach(v=>total+=Number(v.views||0));
+  let media=videos.length?Math.round(total/videos.length):0;
+
+  kpi.innerHTML=`
+    <span>Total ${formatViews(total)}</span>
+    <span>Média ${formatViews(media)}</span>
+  `;
+}
+
+// ===== HISTORICO (CORRIGIDO) =====
+function renderHistorico(){
+  historicoEl.innerHTML='';
+  videos.forEach(v=>{
+    historicoEl.innerHTML+=`
+    <li>${v.titulo || v.nome} (${v.data}) — ${formatViews(v.views)} views</li>`;
+  });
+}
+
+// ===== HELPERS =====
+const videosEl=document.getElementById('videos');
+const ideiasEl=document.getElementById('ideias');
+const gamesEl=document.getElementById('games');
+const tasksEl=document.getElementById('tasks');
+const historicoEl=document.getElementById('historico');
+
+// ===== RENDER =====
+function render(){
+  renderVideos();
+  renderIdeias();
+  renderGames();
+  renderTasks();
+  renderStats();
+  renderHistorico();
 }
 
 render();
+
 </script>
+
 </body>
 </html>
