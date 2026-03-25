@@ -261,6 +261,23 @@ function formatViews(n){
   return n;
 }
 
+// ===== NOVO (k / m parser) =====
+function parseViews(valor){
+  if(typeof valor === 'number') return valor;
+
+  valor = valor.toString().toLowerCase().replace(/\s/g,'');
+
+  if(valor.includes('m')){
+    return Math.round(parseFloat(valor.replace('m','')) * 1000000);
+  }
+
+  if(valor.includes('k')){
+    return Math.round(parseFloat(valor.replace('k','')) * 1000);
+  }
+
+  return parseInt(valor) || 0;
+}
+
 // ===== STATE =====
 let videos = JSON.parse(localStorage.getItem('videos'))||[];
 let ideias = JSON.parse(localStorage.getItem('ideias'))||[];
@@ -313,7 +330,7 @@ function renderVideos(){
         <b>${v.nome}</b> (${v.data})
       </div>
       <div class="row">
-        <input value="${v.views}" onchange="videos[${i}].views=this.value;save();renderStats()">
+        <input value="${v.views}" onchange="videos[${i}].views=parseViews(this.value);save();renderStats()">
         <button class="delete" onclick="removeVideo(${i})">x</button>
       </div>
     </li>`;
@@ -412,7 +429,7 @@ function renderStats(){
   `;
 }
 
-// ===== HISTORICO (CORRIGIDO) =====
+// ===== HISTORICO =====
 function renderHistorico(){
   historicoEl.innerHTML='';
   videos.forEach(v=>{
