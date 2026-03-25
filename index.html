@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<title>Painel Puqui PRO v2</title>
+<title>Painel Puqui PRO v3</title>
 <style>
 :root{
   --bg:#0e0e11;
@@ -12,306 +12,152 @@
   --text:#e7e7ea;
   --muted:#a1a1aa;
   --accent:#ff4da6;
-  --accent-soft:#ff4da620;
 }
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,Segoe UI,Roboto;background:var(--bg);color:var(--text)}
-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
-header .title{font-weight:600}
-.container{display:grid;grid-template-columns:300px 1fr;height:calc(100vh - 49px)}
-.sidebar{border-right:1px solid var(--border);padding:14px;overflow:auto}
-.main{padding:18px;overflow:auto}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:14px;transition:transform .12s ease, box-shadow .12s ease}
-.card:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
-h2{margin:0 0 10px 0;font-size:16px}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-input,select{background:var(--panel-2);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:10px;outline:none;min-height:38px}
-input::placeholder{color:var(--muted)}
-button{background:var(--panel-2);border:1px solid var(--border);color:var(--text);padding:10px 12px;border-radius:10px;cursor:pointer;min-height:38px}
-button.primary{background:var(--accent);border-color:transparent;color:#111}
-button.ghost{background:transparent}
-button.small{padding:6px 8px;min-height:auto}
-ul{list-style:none;margin:0;padding:0}
-li{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px;border-bottom:1px dashed var(--border)}
-li .left{display:flex;align-items:center;gap:8px}
-.tag{font-size:11px;padding:3px 7px;border-radius:999px;background:var(--panel-2);border:1px solid var(--border);color:var(--muted)}
-.tag.viral{border-color:#ff4da6;color:#ff4da6}
-.tag.seguro{border-color:#4caf50;color:#4caf50}
-.tag.arriscado{border-color:#ff9800;color:#ff9800}
-.kpi{display:flex;gap:10px;flex-wrap:wrap}
-.kpi .pill{background:var(--panel-2);border:1px solid var(--border);border-radius:999px;padding:6px 10px;color:var(--muted)}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.hidden{display:none}
-.view-toggle{margin-left:auto}
-.fade{animation:fade .18s ease}
-@keyframes fade{from{opacity:.6;transform:translateY(2px)}to{opacity:1;transform:none}}
+body{margin:0;font-family:system-ui;background:var(--bg);color:var(--text)}
+header{padding:15px;border-bottom:1px solid var(--border)}
+.card{background:var(--panel);padding:15px;border-radius:12px;border:1px solid var(--border);margin:10px}
+button,input{background:var(--panel-2);border:1px solid var(--border);color:white;padding:10px;border-radius:10px}
+button{cursor:pointer}
+.overlay{
+ position:fixed;top:0;left:0;width:100%;height:100%;
+ background:rgba(0,0,0,0.8);
+ display:none;align-items:center;justify-content:center;
+}
+.modal{
+ background:var(--panel);
+ padding:20px;border-radius:12px;
+ width:400px;
+}
 </style>
 </head>
 <body>
-<header>
-  <div class="title">Painel Puqui</div>
-  <div class="view-toggle">
-    <button class="small" onclick="setView('all')">Tudo</button>
-    <button class="small" onclick="setView('focus')">Foco</button>
-  </div>
-</header>
-<div class="container" id="container">
-  <aside class="sidebar" id="sidebar">
-    <div class="card">
-      <h2>➕ Novo vídeo</h2>
-      <div class="row">
-        <input id="v_nome" placeholder="Nome">
-        <input id="v_titulo" placeholder="Título final (opcional)">
-        <input type="date" id="v_data">
-        <button class="primary" onclick="addVideo()">Criar</button>
-      </div>
-    </div>
+<header>Painel Puqui</header>
 
-    <div class="card">
-      <h2>🎯 Ideias</h2>
-      <div class="row">
-        <input id="i_texto" placeholder="Ideia">
-        <select id="i_tipo">
-          <option value="viral">Viral</option>
-          <option value="seguro">Seguro</option>
-          <option value="arriscado">Arriscado</option>
-        </select>
-        <button onclick="addIdeia()">Add</button>
-      </div>
-      <ul id="ideias"></ul>
-    </div>
+<div class="card">
+<h2>📅 Vídeos</h2>
+<input id="nome"><input type="date" id="data">
+<button onclick="addVideo()">Add</button>
+<ul id="videos"></ul>
+<button onclick="finalizarSemana()">Finalizar Semana</button>
+</div>
 
-    <div class="card">
-      <h2>🎮 Minigames</h2>
-      <div class="row">
-        <input id="g_texto" placeholder="Nome">
-        <button onclick="addGame()">Add</button>
-      </div>
-      <ul id="games"></ul>
-    </div>
-  </aside>
+<div class="card">
+<h2>📊 Média</h2>
+<div id="media"></div>
+</div>
 
-  <main class="main" id="main">
-    <div class="card">
-      <h2>📅 Cronograma</h2>
-      <div class="row">
-        <button class="primary" onclick="finalizarSemana()">Finalizar semana</button>
-      </div>
-      <ul id="videos"></ul>
-    </div>
+<div class="card">
+<h2>📁 Histórico</h2>
+<button onclick="limparHistorico()">Limpar</button>
+<div id="historico"></div>
+</div>
 
-    <div class="split">
-      <div class="card">
-        <h2>📊 Performance</h2>
-        <div class="kpi" id="kpi"></div>
-        <ul id="stats"></ul>
-      </div>
-      <div class="card">
-        <h2>🗂️ Histórico</h2>
-        <ul id="historico"></ul>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>✅ Checklist</h2>
-      <div class="row">
-        <input id="t_texto" placeholder="Nova tarefa">
-        <button onclick="addTask()">Add</button>
-      </div>
-      <ul id="tasks"></ul>
-    </div>
-  </main>
+<div class="overlay" id="overlay">
+ <div class="modal">
+  <h3 id="modalTitulo"></h3>
+  <button onclick="fecharModal()">X</button>
+ </div>
 </div>
 
 <script>
-// ===== state =====
-let videos = JSON.parse(localStorage.getItem('videos'))||[];
-let ideias = JSON.parse(localStorage.getItem('ideias'))||[];
-let games = JSON.parse(localStorage.getItem('games'))||[];
-let tasks = JSON.parse(localStorage.getItem('tasks'))||[
- {nome:'Ideia',done:false},
- {nome:'Gravar',done:false},
- {nome:'Editar',done:false},
- {nome:'Thumbnail',done:false},
- {nome:'CTA rosa',done:false},
- {nome:'Postar',done:false}
-];
-let historico = JSON.parse(localStorage.getItem('historico'))||[];
-let viewMode = 'all';
+let videos=JSON.parse(localStorage.getItem('videos'))||[];
+let historico=JSON.parse(localStorage.getItem('historico'))||[];
 
 function save(){
-  localStorage.setItem('videos',JSON.stringify(videos));
-  localStorage.setItem('ideias',JSON.stringify(ideias));
-  localStorage.setItem('games',JSON.stringify(games));
-  localStorage.setItem('tasks',JSON.stringify(tasks));
-  localStorage.setItem('historico',JSON.stringify(historico));
+ localStorage.setItem('videos',JSON.stringify(videos));
+ localStorage.setItem('historico',JSON.stringify(historico));
 }
 
-// ===== videos =====
+function formatar(num){
+ if(num>=1000) return Math.floor(num/1000)+'k';
+ return num;
+}
+
 function addVideo(){
-  const nome=v_nome.value.trim();
-  const titulo=v_titulo.value.trim();
-  const data=v_data.value;
-  if(!nome||!data) return;
-  videos.push({id:Date.now(),nome,titulo,data,postado:false,views:0});
-  v_nome.value=''; v_titulo.value='';
-  save(); render();
-}
-
-function removeVideo(id){
-  videos = videos.filter(v=>v.id!==id);
-  save(); render();
-}
-
-function postar(id){
-  const v = videos.find(x=>x.id===id);
-  if(!v) return;
-  v.postado=true;
-  historico.unshift({nome:v.nome,titulo:v.titulo||v.nome,views:v.views,data:new Date().toISOString().slice(0,10)});
-  save(); render();
+ let nome=nome.value;
+ let data=data.value;
+ if(!nome||!data)return;
+ videos.push({nome,data,views:0,postado:false});
+ save();render();
 }
 
 function finalizarSemana(){
-  videos.forEach(v=>{ if(!v.postado) postar(v.id); });
+ let hoje=new Date();
+ let mes=hoje.toLocaleString('pt-BR',{month:'long'});
+ let semana=Math.ceil(hoje.getDate()/7);
+
+ videos.forEach(v=>{
+  if(!v.postado){
+   v.postado=true;
+   historico.push({...v,mes,semana});
+  }
+ });
+
+ document.getElementById('modalTitulo').innerText=
+  `Semana ${semana} de ${mes} finalizada`;
+ document.getElementById('overlay').style.display='flex';
+
+ save();render();
 }
 
-function renderVideos(){
-  const el=videosEl(); el.innerHTML='';
-  videos.sort((a,b)=> new Date(a.data)-new Date(b.data));
-  videos.forEach(v=>{
-    const li=document.createElement('li'); li.className='fade';
-    const left=document.createElement('div'); left.className='left';
-    const name=document.createElement('div');
-    name.innerHTML = `<b>${v.nome}</b> <span class='tag'>${v.data}</span> ${v.postado?'<span class="tag">postado</span>':''}`;
-    left.appendChild(name);
-
-    const right=document.createElement('div'); right.className='row';
-    const inp=document.createElement('input'); inp.placeholder='views'; inp.value=v.views||'';
-    inp.onchange=e=>{v.views=Number(e.target.value||0); save(); renderStats();};
-    const btnPost=document.createElement('button'); btnPost.textContent='Postar'; btnPost.onclick=()=>postar(v.id);
-    const btnDel=document.createElement('button'); btnDel.textContent='Remover'; btnDel.onclick=()=>removeVideo(v.id);
-
-    right.appendChild(inp);
-    if(!v.postado) right.appendChild(btnPost);
-    right.appendChild(btnDel);
-
-    li.appendChild(left); li.appendChild(right);
-    el.appendChild(li);
-  });
+function fecharModal(){
+ document.getElementById('overlay').style.display='none';
 }
 
-// ===== ideias/games/tasks =====
-function addIdeia(){
-  const texto=i_texto.value.trim(); const tipo=i_tipo.value;
-  if(!texto) return;
-  ideias.push({id:Date.now(),texto,tipo}); i_texto.value=''; save(); renderIdeias();
-}
-function removeIdeia(id){ ideias=ideias.filter(i=>i.id!==id); save(); renderIdeias(); }
-function renderIdeias(){
-  const el=ideiasEl(); el.innerHTML='';
-  ideias.forEach(i=>{
-    const li=document.createElement('li'); li.className='fade';
-    li.innerHTML = `<div class='left'>${i.texto} <span class='tag ${i.tipo}'>${i.tipo}</span></div>`;
-    const del=document.createElement('button'); del.className='small'; del.textContent='x'; del.onclick=()=>removeIdeia(i.id);
-    li.appendChild(del); el.appendChild(li);
-  });
+function limparHistorico(){
+ historico=[];
+ save();render();
 }
 
-function addGame(){ const t=g_texto.value.trim(); if(!t) return; games.push({id:Date.now(),t}); g_texto.value=''; save(); renderGames(); }
-function removeGame(id){ games=games.filter(g=>g.id!==id); save(); renderGames(); }
-function renderGames(){
-  const el=gamesEl(); el.innerHTML='';
-  games.forEach(g=>{
-    const li=document.createElement('li'); li.className='fade';
-    li.innerHTML = `<div class='left'>${g.t}</div>`;
-    const del=document.createElement('button'); del.className='small'; del.textContent='x'; del.onclick=()=>removeGame(g.id);
-    li.appendChild(del); el.appendChild(li);
-  });
+function render(){
+ let vEl=document.getElementById('videos'); vEl.innerHTML='';
+ let total=0, count=0;
+
+ videos.forEach(v=>{
+  let li=document.createElement('li');
+  li.innerHTML=`${v.nome} - <input onchange="setViews(this,${videos.indexOf(v)})">`;
+  vEl.appendChild(li);
+
+  if(v.postado){ total+=v.views; count++; }
+ });
+
+ document.getElementById('media').innerText=
+  count?formatar(Math.floor(total/count)):'0';
+
+ renderHistorico();
 }
 
-function addTask(){ const t=t_texto.value.trim(); if(!t) return; tasks.push({nome:t,done:false}); t_texto.value=''; save(); renderTasks(); }
-function toggleTask(i){ tasks[i].done=!tasks[i].done; save(); renderTasks(); }
-function removeTask(i){ tasks.splice(i,1); save(); renderTasks(); }
-function renderTasks(){
-  const el=tasksEl(); el.innerHTML='';
-  tasks.forEach((t,i)=>{
-    const li=document.createElement('li'); li.className='fade';
-    const left=document.createElement('div'); left.className='left';
-    const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=t.done; cb.onclick=()=>toggleTask(i);
-    const tx=document.createElement('span'); tx.textContent=t.nome;
-    left.appendChild(cb); left.appendChild(tx);
-    const del=document.createElement('button'); del.className='small'; del.textContent='x'; del.onclick=()=>removeTask(i);
-    li.appendChild(left); li.appendChild(del);
-    el.appendChild(li);
-  });
-}
-
-// ===== stats/historico =====
-function renderStats(){
-  const el=statsEl(); el.innerHTML='';
-  const posted = videos.filter(v=>v.postado);
-  let total=0; posted.forEach(v=> total += Number(v.views||0));
-  const media = posted.length? Math.round(total/posted.length):0;
-  kpiEl().innerHTML = `<span class='pill'>Vídeos: ${posted.length}</span><span class='pill'>Total views: ${total}</span><span class='pill'>Média: ${media}</span>`;
-  posted.forEach(v=>{
-    const li=document.createElement('li'); li.className='fade';
-    li.textContent = `${v.nome} — ${v.views||0} views`;
-    el.appendChild(li);
-  });
+function setViews(el,i){
+ let val=parseInt(el.value)||0;
+ videos[i].views=val;
+ save();render();
 }
 
 function renderHistorico(){
-  const el=historicoEl(); el.innerHTML='';
-  historico.forEach(h=>{
-    const li=document.createElement('li'); li.className='fade';
-    li.textContent = `${h.titulo} (${h.data}) — ${h.views||0} views`;
-    el.appendChild(li);
+ let el=document.getElementById('historico');
+ el.innerHTML='';
+
+ let grouped={};
+ historico.forEach(h=>{
+  let key=h.mes;
+  if(!grouped[key]) grouped[key]=[];
+  grouped[key].push(h);
+ });
+
+ for(let mes in grouped){
+  let m=document.createElement('div');
+  m.innerHTML=`<h3>${mes}</h3>`;
+
+  grouped[mes].forEach(h=>{
+   let div=document.createElement('div');
+   div.innerText=`Semana ${h.semana} - ${h.nome} (${formatar(h.views)} views)`;
+   m.appendChild(div);
   });
+
+  el.appendChild(m);
+ }
 }
 
-// ===== reprog =====
-setInterval(()=>{
-  const hoje=new Date();
-  videos.forEach(v=>{
-    if(!v.postado && new Date(v.data)<hoje){
-      const n=new Date(); n.setDate(n.getDate()+1);
-      v.data=n.toISOString().slice(0,10);
-    }
-  });
-  save(); renderVideos();
-},60000);
-
-// ===== view modes =====
-function setView(m){
-  viewMode=m;
-  if(m==='focus'){
-    sidebar().classList.add('hidden');
-    container().style.gridTemplateColumns='1fr';
-  } else {
-    sidebar().classList.remove('hidden');
-    container().style.gridTemplateColumns='300px 1fr';
-  }
-}
-
-// ===== helpers =====
-const videosEl=()=>document.getElementById('videos');
-const ideiasEl=()=>document.getElementById('ideias');
-const gamesEl=()=>document.getElementById('games');
-const tasksEl=()=>document.getElementById('tasks');
-const statsEl=()=>document.getElementById('stats');
-const historicoEl=()=>document.getElementById('historico');
-const kpiEl=()=>document.getElementById('kpi');
-const sidebar=()=>document.getElementById('sidebar');
-const container=()=>document.getElementById('container');
-
-function render(){
-  renderVideos();
-  renderIdeias();
-  renderGames();
-  renderTasks();
-  renderStats();
-  renderHistorico();
-}
 render();
 </script>
 </body>
